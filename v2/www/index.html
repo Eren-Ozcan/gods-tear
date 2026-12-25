@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1f2616">
+<meta name="description" content="Allah ekmeği koruyor, karıncalar saldırıyor. Oyuncak askerlerini diz, ilahi güçlerini kullan, somunu kurtar.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="God's Tear">
+<!-- build:strip -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<!-- /build:strip -->
+<title>God's Tear</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Barlow+Condensed:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-wheat" viewBox="0 0 24 24"><g fill="currentColor"><path d="M11.25 23V8.5h1.5V23z"/><ellipse cx="12" cy="4.3" rx="1.9" ry="3.2"/><ellipse cx="9.3" cy="8.8" rx="1.8" ry="3" transform="rotate(-35 9.3 8.8)"/><ellipse cx="14.7" cy="8.8" rx="1.8" ry="3" transform="rotate(35 14.7 8.8)"/><ellipse cx="9.3" cy="13.3" rx="1.8" ry="3" transform="rotate(-35 9.3 13.3)"/><ellipse cx="14.7" cy="13.3" rx="1.8" ry="3" transform="rotate(35 14.7 13.3)"/><ellipse cx="9.5" cy="17.7" rx="1.7" ry="2.8" transform="rotate(-35 9.5 17.7)"/><ellipse cx="14.5" cy="17.7" rx="1.7" ry="2.8" transform="rotate(35 14.5 17.7)"/></g></symbol>
+  <symbol id="i-bread" viewBox="0 0 24 24"><ellipse cx="12" cy="13" rx="10.5" ry="7.5" fill="currentColor"/><path d="M5 12.8c4-3.2 10-3.6 14-1.4" stroke="rgba(60,30,5,.45)" stroke-width="1.8" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></symbol>
+  <symbol id="i-tear" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8S4.6 10.4 4.6 15a7.4 7.4 0 0 0 14.8 0C19.4 10.4 12 1.8 12 1.8z"/><ellipse cx="9.3" cy="15" rx="1.3" ry="2.6" fill="rgba(255,255,255,.7)" transform="rotate(18 9.3 15)"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.8 1.5 3.8 13.6h6.8L8.9 22.5l10.8-12.8h-7z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.8 3.8 5v6.2c0 5.1 3.5 9.6 8.2 11 4.7-1.4 8.2-5.9 8.2-11V5z"/><path d="M12 6.5v11M7.5 11h9" stroke="rgba(40,30,5,.55)" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9.5V4h5.5M14.5 4H20v5.5M20 14.5V20h-5.5M9.5 20H4v-5.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path fill="currentColor" d="M7 10V7.5a5 5 0 0 1 10 0V10h1.5v11h-13V10zm2.2 0h5.6V7.5a2.8 2.8 0 0 0-5.6 0z"/></symbol>
+</svg>
+
+<div id="app">
+  <canvas id="view" aria-label="Savaş alanı: ekmek ortada, karınca yuvaları kenarlarda"></canvas>
+
+  <header id="hud" class="hud">
+    <div class="hud-wave" aria-label="Dalga">
+      <span class="hud-label">DALGA</span>
+      <span id="hud-wave" class="hud-num">1</span><span id="hud-wave-max" class="hud-sub">/25</span>
+    </div>
+    <div id="hud-bread" class="hud-bread" aria-label="Ekmek sağlığı">
+      <svg class="ico ico-bread"><use href="#i-bread"/></svg>
+      <div class="bar"><div id="bread-fill" class="bar-fill"></div></div>
+      <span id="hud-hp" class="hud-hp">100</span>
+    </div>
+    <div id="hud-wheat" class="hud-wheat" aria-label="Buğday">
+      <svg class="ico"><use href="#i-wheat"/></svg>
+      <span id="hud-wheat-n" class="hud-num">0</span>
+    </div>
+    <button id="btn-speed" class="hud-btn" type="button" aria-label="Oyun hızı">1×</button>
+    <button id="btn-pause" class="hud-btn" type="button" aria-label="Duraklat"><svg class="ico"><use href="#i-pause"/></svg></button>
+  </header>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="banner" class="banner" hidden>
+    <div id="banner-kicker" class="banner-kicker"></div>
+    <div id="banner-title" class="banner-title"></div>
+  </div>
+  <div id="hint" class="hint" hidden></div>
+
+  <div id="zoombar" class="zoombar" role="group" aria-label="Yakınlaştırma">
+    <button id="z-in" class="zoom-btn" type="button" aria-label="Yakınlaştır" title="Yakınlaştır (+)">+</button>
+    <button id="z-out" class="zoom-btn" type="button" aria-label="Uzaklaştır" title="Uzaklaştır (-)">&minus;</button>
+    <button id="z-fit" class="zoom-btn" type="button" aria-label="Sahayı sığdır" title="Sahayı sığdır (0)"><svg class="ico"><use href="#i-fit"/></svg></button>
+  </div>
+
+  <footer id="dock" class="dock">
+    <div class="action-row">
+      <div id="wavecall" class="wavecall">
+        <button id="btn-wave" class="wave-btn" type="button">
+          <span class="wave-btn-main">
+            <span class="wave-btn-kicker" id="wc-kicker">SALDIRI</span>
+            <span class="wave-btn-title">DALGA <b id="wc-num">1</b></span>
+          </span>
+          <span id="wc-intel" class="wave-intel"></span>
+          <span id="wc-timer" class="wave-timer"></span>
+        </button>
+        <div id="wave-status" class="wave-status" hidden>
+          <div class="ws-top"><span id="ws-title">DALGA 1</span><span id="ws-left">0</span></div>
+          <div class="ws-bar"><div id="ws-fill" class="ws-fill"></div></div>
+        </div>
+      </div>
+      <div class="powers" id="powers">
+        <button class="power" type="button" data-power="tear" aria-label="Gözyaşı: hedefe ilahi damla" title="Gözyaşı (Q)"><svg class="ico"><use href="#i-tear"/></svg><span class="power-cd"></span><span class="power-lock"><svg class="ico"><use href="#i-lock"/></svg><b></b></span></button>
+        <button class="power" type="button" data-power="bolt" aria-label="Şimşek: zincirleme yıldırım" title="Şimşek (W)"><svg class="ico"><use href="#i-bolt"/></svg><span class="power-cd"></span><span class="power-lock"><svg class="ico"><use href="#i-lock"/></svg><b></b></span></button>
+        <button class="power" type="button" data-power="shield" aria-label="Nur Kalkanı: ekmeği koru" title="Nur Kalkanı (E)"><svg class="ico"><use href="#i-shield"/></svg><span class="power-cd"></span><span class="power-lock"><svg class="ico"><use href="#i-lock"/></svg><b></b></span></button>
+      </div>
+    </div>
+    <div id="shop" class="shop"></div>
+    <div id="unitpanel" class="unitpanel" hidden>
+      <span id="up-icon" class="up-icon"></span>
+      <div class="up-info">
+        <div class="up-title"><span id="up-name">Piyade</span><span id="up-rank" class="up-rank"></span></div>
+        <div id="up-stats" class="up-stats"></div>
+      </div>
+      <button id="up-upgrade" class="up-btn up-upgrade" type="button">
+        <span>GELİŞTİR</span>
+        <span class="up-cost"><svg class="ico"><use href="#i-wheat"/></svg><b id="up-upgrade-cost">0</b></span>
+      </button>
+      <button id="up-sell" class="up-btn up-sell" type="button">
+        <span>SAT</span>
+        <span class="up-cost">+<b id="up-sell-value">0</b></span>
+      </button>
+      <button id="up-close" class="up-close" type="button" aria-label="Kapat">&times;</button>
+    </div>
+  </footer>
+
+  <!-- MENU -->
+  <section id="scr-menu" class="screen screen-menu">
+    <div class="menu-inner">
+      <div class="logo">
+        <svg class="logo-drop" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-tear"/></svg>
+        <h1 class="logo-title">GOD'S TEAR</h1>
+        <div class="logo-sub">EKMEK SAVAŞI</div>
+      </div>
+      <p class="menu-lede">Allah ekmeği koruyor. Karıncalar saldırıyor. Askerlerin hazır.</p>
+      <button id="m-continue" class="btn btn-go" type="button" hidden>
+        <span>DEVAM ET</span><small id="m-continue-sub"></small>
+      </button>
+      <div class="diff" role="radiogroup" aria-label="Zorluk">
+        <button type="button" class="diff-opt" data-diff="easy" role="radio"><i class="rank r1"></i><b>ER</b><small>Kolay</small></button>
+        <button type="button" class="diff-opt" data-diff="normal" role="radio"><i class="rank r2"></i><b>ÇAVUŞ</b><small>Normal</small></button>
+        <button type="button" class="diff-opt" data-diff="hard" role="radio"><i class="rank r3"></i><b>KOMUTAN</b><small>Zor</small></button>
+      </div>
+      <button id="m-new" class="btn btn-primary" type="button">YENİ SAVAŞ</button>
+      <div class="menu-row">
+        <button id="m-help" class="btn btn-ghost" type="button">NASIL OYNANIR</button>
+        <button id="m-sound" class="btn btn-ghost" type="button">SES AÇIK</button>
+      </div>
+      <div id="m-best" class="menu-best"></div>
+    </div>
+  </section>
+
+  <!-- PAUSE -->
+  <section id="scr-pause" class="screen" hidden>
+    <div class="paper">
+      <div class="paper-stamp">MOLA</div>
+      <h2 class="paper-title">DURAKLATILDI</h2>
+      <p id="pause-sub" class="paper-text"></p>
+      <div class="stack">
+        <button id="p-resume" class="btn btn-primary" type="button">DEVAM</button>
+        <div class="menu-row">
+          <button id="p-sfx" class="btn btn-ghost-ink" type="button">EFEKT AÇIK</button>
+          <button id="p-music" class="btn btn-ghost-ink" type="button">MÜZİK AÇIK</button>
+        </div>
+        <button id="p-restart" class="btn btn-ghost-ink" type="button">DALGAYI BAŞTAN AL</button>
+        <button id="p-menu" class="btn btn-ghost-ink" type="button">ANA MENÜ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <section id="scr-over" class="screen" hidden>
+    <div class="paper">
+      <div class="paper-stamp stamp-red">KAYIP</div>
+      <h2 class="paper-title">EKMEK DÜŞTÜ</h2>
+      <p class="paper-text">Karıncalar son kırıntıyı da yuvaya taşıdı.</p>
+      <dl id="over-stats" class="stats"></dl>
+      <div class="stack">
+        <button id="o-retry" class="btn btn-primary" type="button">DALGAYI TEKRAR DENE</button>
+        <button id="o-new" class="btn btn-ghost-ink" type="button">YENİ SAVAŞ</button>
+        <button id="o-menu" class="btn btn-ghost-ink" type="button">ANA MENÜ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- VICTORY -->
+  <section id="scr-win" class="screen" hidden>
+    <div class="paper">
+      <div class="paper-stamp stamp-gold">ZAFER</div>
+      <h2 class="paper-title">EKMEK KURTULDU</h2>
+      <p class="paper-text">Ana Kraliçe düştü, somun sağ salim. Allah ekmeği korudu, sen de askerlerini.</p>
+      <dl id="win-stats" class="stats"></dl>
+      <div class="stack">
+        <button id="w-endless" class="btn btn-primary" type="button">SONSUZ SAVAŞA DEVAM</button>
+        <button id="w-menu" class="btn btn-ghost-ink" type="button">ANA MENÜ</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELP -->
+  <section id="scr-help" class="screen" hidden>
+    <div class="paper paper-scroll">
+      <div class="paper-stamp">SAHA EL KİTABI</div>
+      <h2 class="paper-title">NASIL OYNANIR</h2>
+      <div class="manual">
+        <h3>Görev</h3>
+        <p>Somun ekmek ortada. Karıncalar kenardaki yuvalardan çıkar, ekmeği ısırır ve kırıntıyı yuvasına taşımaya çalışır. <b>Kırıntıyı taşıyan karıncayı yuvasına varmadan vurursan kırıntı ekmeğe geri döner.</b> Ekmek biterse savaş kaybedilir. 25 dalgayı geçen ekmeği kurtarır.</p>
+        <h3>Askerler</h3>
+        <p>Alttan bir asker seç, sonra sahaya dokun. Karıncalar menzile girince kendileri ateş eder. Askere dokunarak geliştirebilir veya satabilirsin.</p>
+        <ul id="help-units" class="manual-list"></ul>
+        <h3>Karıncalar</h3>
+        <ul id="help-ants" class="manual-list"></ul>
+        <h3>İlahi güçler</h3>
+        <ul id="help-powers" class="manual-list"></ul>
+        <h3>İpuçları</h3>
+        <p>Dalga arasında kırmızı halka, sıradaki dalganın hangi yuvadan geleceğini gösterir. Dalgayı erken başlatırsan kalan her saniye için 1 buğday kazanırsın. Fare tekerleği, sağdaki +/− düğmeleri veya iki parmakla yakınlaştırabilirsin; yakınken sahayı sürükleyerek kaydırırsın. Her dalga sonunda ilerleme kaydedilir; kaybedersen o dalgayı tekrar deneyebilirsin.</p>
+      </div>
+      <div class="stack">
+        <button id="h-close" class="btn btn-primary" type="button">ANLADIM</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="js/core/util.js"></script>
+<script src="js/core/config.js"></script>
+<script src="js/core/waves.js"></script>
+<script src="js/core/world.js"></script>
+<script src="js/render/sprites.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
