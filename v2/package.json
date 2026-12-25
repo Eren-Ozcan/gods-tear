@@ -1,0 +1,19 @@
+{
+  "name": "gods-tear",
+  "version": "1.0.0",
+  "private": true,
+  "description": "God's Tear: Ekmek Savaşı — mobile picnic tower defense (HTML5 canvas, PWA, Capacitor-ready)",
+  "scripts": {
+    "start": "npx --yes http-server www -p 8080 -c-1",
+    "build": "node tools/build.js",
+    "sim": "node tools/balance-sim.js 6 27",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/cli": "^8.5.2",
+    "@capacitor/core": "^8.5.2"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "appId": "com.yilkgames.godstear",
+  "appName": "God's Tear",
+  "webDir": "www",
+  "backgroundColor": "#1f2616",
+  "android": {
+    "backgroundColor": "#1f2616"
+  }
+}

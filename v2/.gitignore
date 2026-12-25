@@ -1,0 +1,6 @@
+node_modules/
+dist/
+android/
+ios/
+# store/marketing originals never go into the public repo
+docs/store-assets-originals/
