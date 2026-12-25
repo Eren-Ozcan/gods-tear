@@ -1,0 +1,682 @@
+<title>Ekmek Kalesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap">
+<style>
+:root{
+  --bg:#241a10;
+  --soil:#33261a;
+  --bread:#e8b06a;
+  --bread-dark:#a8672a;
+  --crumb:#fff4de;
+  --ant:#191512;
+  --ant-red:#c0392b;
+  --soldier:#5a7047;
+  --soldier-dark:#354528;
+  --accent:#f2c14e;
+  --paper:#f7ede0;
+  --ink:#2a1d10;
+  --danger:#e0503a;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;overscroll-behavior:none}
+body{
+  font-family:'Rubik',system-ui,sans-serif;
+  color:var(--paper);
+  display:flex;
+  flex-direction:column;
+  height:100%;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+h1,.title-font{font-family:'Bungee','Rubik',sans-serif}
+
+#hud{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;
+  background:linear-gradient(180deg,var(--soil),transparent);
+  z-index:5;
+  flex-wrap:wrap;
+}
+.stat{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  padding:5px 10px;
+  font-weight:600;
+  font-size:13px;
+  white-space:nowrap;
+}
+.stat .ico{font-size:15px}
+#coins{color:var(--accent)}
+#wave{color:#9fd3ff}
+#breadbar-wrap{
+  flex:1 1 140px;
+  min-width:120px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:rgba(0,0,0,0.35);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:10px;
+  padding:5px 10px;
+}
+#breadbar-track{
+  flex:1;
+  height:10px;
+  border-radius:6px;
+  background:#3a2415;
+  overflow:hidden;
+  border:1px solid rgba(0,0,0,0.4);
+}
+#breadbar-fill{
+  height:100%;
+  width:100%;
+  background:linear-gradient(90deg,var(--bread-dark),var(--bread));
+  transition:width .15s ease;
+}
+
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+#toast{
+  position:absolute;
+  top:10px;left:50%;transform:translate(-50%,-140%);
+  background:rgba(0,0,0,0.6);
+  border:1px solid rgba(255,255,255,0.15);
+  padding:6px 14px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+  opacity:0;
+  transition:transform .3s ease,opacity .3s ease;
+  pointer-events:none;
+  white-space:nowrap;
+}
+#toast.show{transform:translate(-50%,0);opacity:1}
+
+#shop{
+  display:flex;
+  gap:8px;
+  padding:8px 10px calc(env(safe-area-inset-bottom,0px) + 10px);
+  background:linear-gradient(0deg,var(--soil),transparent);
+  overflow-x:auto;
+  z-index:5;
+}
+.unit-btn{
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:2px;
+  background:rgba(0,0,0,0.35);
+  border:2px solid rgba(255,255,255,0.1);
+  border-radius:14px;
+  padding:8px 10px;
+  min-width:66px;
+  color:var(--paper);
+  font-family:inherit;
+  cursor:pointer;
+}
+.unit-btn .glyph{font-size:22px;line-height:1}
+.unit-btn .name{font-size:10px;font-weight:700;letter-spacing:.02em;opacity:.9}
+.unit-btn .cost{font-size:11px;font-weight:800;color:var(--accent)}
+.unit-btn.selected{border-color:var(--accent);background:rgba(242,193,78,0.16)}
+.unit-btn:disabled{opacity:.4}
+
+#overlay{
+  position:absolute;inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:rgba(20,14,8,0.86);
+  z-index:20;
+  padding:20px;
+}
+#overlay.hidden{display:none}
+.panel{
+  background:var(--paper);
+  color:var(--ink);
+  border-radius:20px;
+  padding:26px 24px;
+  max-width:340px;
+  width:100%;
+  text-align:center;
+  box-shadow:0 20px 50px rgba(0,0,0,0.5);
+}
+.panel h1{font-size:26px;margin:0 0 6px;color:var(--bread-dark)}
+.panel p{font-size:14px;line-height:1.5;margin:0 0 16px;opacity:.85}
+.panel .big-stat{font-size:15px;font-weight:800;margin:10px 0}
+.panel .big-stat span{color:var(--danger)}
+button.cta{
+  font-family:'Bungee',sans-serif;
+  font-size:15px;
+  color:var(--paper);
+  background:var(--soldier-dark);
+  border:none;
+  border-radius:12px;
+  padding:14px 20px;
+  width:100%;
+  cursor:pointer;
+  letter-spacing:.02em;
+  box-shadow:0 6px 0 #22301a;
+}
+button.cta:active{transform:translateY(3px);box-shadow:0 3px 0 #22301a}
+.best{font-size:12px;opacity:.7;margin-top:4px}
+</style>
+
+<div id="hud">
+  <div class="stat"><span class="ico">🐜</span><span>Karınca Dalgası <span id="wave">1</span></span></div>
+  <div id="breadbar-wrap">
+    <span class="ico">🍞</span>
+    <div id="breadbar-track"><div id="breadbar-fill"></div></div>
+  </div>
+  <div class="stat" id="coins"><span class="ico">🌾</span><span id="coin-count">40</span></div>
+</div>
+
+<div id="stage">
+  <canvas id="game"></canvas>
+  <div id="toast"></div>
+</div>
+
+<div id="shop">
+  <button class="unit-btn selected" data-unit="rifle">
+    <span class="glyph">💂</span><span class="name">Tüfekçi</span><span class="cost">🌾10</span>
+  </button>
+  <button class="unit-btn" data-unit="spear">
+    <span class="glyph">🗡️</span><span class="name">Mızrakçı</span><span class="cost">🌾18</span>
+  </button>
+  <button class="unit-btn" data-unit="cannon">
+    <span class="glyph">💣</span><span class="name">Topçu</span><span class="cost">🌾34</span>
+  </button>
+  <button class="unit-btn" data-unit="medic">
+    <span class="glyph">➕</span><span class="name">Sıhhiye</span><span class="cost">🌾26</span>
+  </button>
+</div>
+
+<div id="overlay">
+  <div class="panel">
+    <h1 id="ov-title">EKMEK KALESİ</h1>
+    <p id="ov-text">Allah ekmeği koruyor. Karıncalar her yönden saldırıyor — askerlerini yerleştir, ekmeği son nefesine kadar savun.<br><br>Ekranda bir yere dokun, asker o noktaya konuşlansın. Yakınına gelen karıncaları otomatik vurur.</p>
+    <div class="big-stat" id="ov-stat" style="display:none"></div>
+    <button class="cta" id="ov-btn">SAVAŞA BAŞLA</button>
+    <div class="best" id="ov-best"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+// ---------- persistence (per-viewer convenience only) ----------
+function loadBest(){
+  try{ return parseInt(localStorage.getItem('ekmek_best_wave')||'0',10); }catch(e){ return 0; }
+}
+function saveBest(w){
+  try{ localStorage.setItem('ekmek_best_wave', String(w)); }catch(e){}
+}
+
+// ---------- setup ----------
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('stage');
+const toastEl = document.getElementById('toast');
+const overlay = document.getElementById('overlay');
+const ovTitle = document.getElementById('ov-title');
+const ovText = document.getElementById('ov-text');
+const ovStat = document.getElementById('ov-stat');
+const ovBtn = document.getElementById('ov-btn');
+const ovBest = document.getElementById('ov-best');
+const waveEl = document.getElementById('wave');
+const coinEl = document.getElementById('coin-count');
+const breadFill = document.getElementById('breadbar-fill');
+const unitBtns = Array.from(document.querySelectorAll('.unit-btn'));
+
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio||1, 2);
+  W = stage.clientWidth; H = stage.clientHeight;
+  canvas.width = W*DPR; canvas.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize);
+
+const UNIT_DEFS = {
+  rifle:  { cost:10, range:95,  dmg:9,  rate:0.62, glyph:'💂', ring:'#8fae70', splash:0, heal:0 },
+  spear:  { cost:18, range:60,  dmg:22, rate:0.9,  glyph:'🗡️', ring:'#d7cf8a', splash:0, heal:0 },
+  cannon: { cost:34, range:115, dmg:16, rate:1.15, glyph:'💣', ring:'#e3a15a', splash:34, heal:0 },
+  medic:  { cost:26, range:70,  dmg:0,  rate:1.4,  glyph:'➕', ring:'#7fc6c9', splash:0, heal:14 }
+};
+let selectedUnit = 'rifle';
+unitBtns.forEach(b=>{
+  b.addEventListener('click', ()=>{
+    selectedUnit = b.dataset.unit;
+    unitBtns.forEach(x=>x.classList.toggle('selected', x===b));
+  });
+});
+
+// ---------- game state ----------
+let state = 'idle'; // idle | playing | over
+let coins = 40;
+let wave = 1;
+let breadHP = 100, breadMaxHP = 100;
+let soldiers = [];
+let ants = [];
+let particles = [];
+let projectiles = [];
+let spawnTimer = 0;
+let spawnInterval = 1.6;
+let waveTimer = 0;
+let waveDuration = 22;
+let antsThisWave = 0, antsSpawned = 0;
+let lastT = 0;
+let center = {x:0,y:0};
+let breadRadius = 40;
+
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>toastEl.classList.remove('show'), 1100);
+}
+
+function costFor(type){
+  const base = UNIT_DEFS[type].cost;
+  const placed = soldiers.filter(s=>s.type===type).length;
+  return Math.round(base * Math.pow(1.16, placed));
+}
+
+function refreshShop(){
+  unitBtns.forEach(b=>{
+    const type = b.dataset.unit;
+    const c = costFor(type);
+    b.querySelector('.cost').textContent = '🌾'+c;
+    b.disabled = coins < c || state!=='playing';
+  });
+}
+
+function resetGame(){
+  coins = 40; wave = 1; breadHP = breadMaxHP = 100;
+  soldiers = []; ants = []; particles = []; projectiles = [];
+  spawnTimer = 0; spawnInterval = 1.6; waveTimer = 0; waveDuration = 22;
+  antsThisWave = 6; antsSpawned = 0;
+  updateHud();
+}
+
+function updateHud(){
+  waveEl.textContent = wave;
+  coinEl.textContent = coins;
+  breadFill.style.width = Math.max(0,(breadHP/breadMaxHP*100)) + '%';
+  if(breadHP/breadMaxHP < 0.3) breadFill.style.filter='hue-rotate(-25deg) saturate(1.4)';
+  else breadFill.style.filter='none';
+  refreshShop();
+}
+
+// ---------- entities ----------
+function spawnAnt(){
+  const edge = Math.floor(Math.random()*4);
+  let x,y;
+  const pad = 20;
+  if(edge===0){ x = -pad; y = Math.random()*H; }
+  else if(edge===1){ x = W+pad; y = Math.random()*H; }
+  else if(edge===2){ x = Math.random()*W; y = -pad; }
+  else { x = Math.random()*W; y = H+pad; }
+  const tier = Math.min(4, Math.floor(wave/3));
+  const hp = 18 + wave*4 + tier*10;
+  ants.push({
+    x,y,
+    spawnX:x, spawnY:y,
+    hp, maxHp:hp,
+    speed: 52 + Math.random()*18 + wave*1.4,
+    dmg: 6 + Math.floor(wave/2),
+    wobble: Math.random()*Math.PI*2,
+    r: 9 + Math.min(6,tier*1.5),
+    coinDrop: 3 + tier*2,
+    carrying: false
+  });
+}
+
+function tryPlaceSoldier(px,py){
+  if(state!=='playing') return;
+  const d = Math.hypot(px-center.x, py-center.y);
+  if(d < breadRadius+18){ toast('Ekmeğin üstüne konuşlanamaz'); return; }
+  for(const s of soldiers){
+    if(Math.hypot(px-s.x,py-s.y) < 34){ toast('Çok yakın, biraz aç bırak'); return; }
+  }
+  const def = UNIT_DEFS[selectedUnit];
+  const cost = costFor(selectedUnit);
+  if(coins < cost){ toast('Yeterli buğday yok'); return; }
+  coins -= cost;
+  soldiers.push({ type:selectedUnit, x:px, y:py, cd:0, ...def, hp: selectedUnit==='cannon'?70:50, maxHp: selectedUnit==='cannon'?70:50 });
+  updateHud();
+}
+
+function nearestAnt(x,y,range){
+  let best=null,bd=range;
+  for(const a of ants){
+    const d = Math.hypot(a.x-x,a.y-y);
+    if(d<=bd){ bd=d; best=a; }
+  }
+  return best;
+}
+
+function damageAnt(a,dmg,x,y){
+  a.hp -= dmg;
+  particles.push({x,y,type:'hit',t:0,life:0.18});
+  if(a.hp<=0){
+    coins += a.coinDrop;
+    for(let i=0;i<6;i++) particles.push({x:a.x,y:a.y,type:'burst',t:0,life:0.4,
+      vx:(Math.random()-0.5)*90, vy:(Math.random()-0.5)*90});
+    ants.splice(ants.indexOf(a),1);
+  }
+}
+
+function step(dt){
+  waveTimer += dt;
+  spawnTimer += dt;
+
+  if(antsSpawned < antsThisWave && spawnTimer >= spawnInterval){
+    spawnTimer = 0;
+    spawnAnt();
+    antsSpawned++;
+  }
+  if(antsSpawned >= antsThisWave && ants.length===0){
+    wave++;
+    antsThisWave = 5 + Math.floor(wave*1.8);
+    spawnInterval = Math.max(0.42, 1.6 - wave*0.05);
+    antsSpawned = 0;
+    spawnTimer = 0;
+    coins += 12;
+    toast('Dalga '+wave+' geliyor!');
+    updateHud();
+  }
+
+  // ants: march to bread, steal a piece, then run it back to their spawn edge
+  for(const a of ants.slice()){
+    a.wobble += dt*3;
+    const goalX = a.carrying ? a.spawnX : center.x;
+    const goalY = a.carrying ? a.spawnY : center.y;
+    const dx = goalX-a.x, dy = goalY-a.y;
+    const d = Math.hypot(dx,dy) || 1;
+    const perp = Math.sin(a.wobble)*14;
+    const nx = dx/d, ny = dy/d;
+    const sp = a.carrying ? a.speed*1.15 : a.speed;
+    a.x += (nx*sp + -ny*perp*dt) * dt;
+    a.y += (ny*sp + nx*perp*dt) * dt;
+
+    if(!a.carrying && d < breadRadius + a.r){
+      a.carrying = true;
+      for(let i=0;i<8;i++) particles.push({x:a.x,y:a.y,type:'crumb',t:0,life:0.5,
+        vx:(Math.random()-0.5)*120, vy:(Math.random()-0.5)*120});
+      continue;
+    }
+    if(a.carrying && d < 18){
+      breadHP -= a.dmg;
+      ants.splice(ants.indexOf(a),1);
+      toast('Bir karınca ekmeği kaçırdı!');
+      if(breadHP<=0){ breadHP=0; endGame(); return; }
+      updateHud();
+    }
+  }
+
+  // soldiers act
+  for(const s of soldiers){
+    s.cd -= dt;
+    if(s.cd>0) continue;
+    if(s.type==='medic'){
+      if(breadHP < breadMaxHP){
+        breadHP = Math.min(breadMaxHP, breadHP + s.heal);
+        particles.push({x:center.x,y:center.y,type:'heal',t:0,life:0.5});
+        s.cd = s.rate;
+        updateHud();
+      }
+      continue;
+    }
+    const target = nearestAnt(s.x,s.y,s.range);
+    if(target){
+      s.cd = s.rate;
+      projectiles.push({x:s.x,y:s.y,tx:target,dmg:s.dmg,splash:s.splash,speed:340,type:s.type});
+    }
+  }
+
+  // projectiles
+  for(const p of projectiles.slice()){
+    if(!ants.includes(p.tx)){ projectiles.splice(projectiles.indexOf(p),1); continue; }
+    const dx=p.tx.x-p.x, dy=p.tx.y-p.y, d=Math.hypot(dx,dy);
+    if(d < 10){
+      if(p.splash>0){
+        for(const a of ants.slice()){
+          if(Math.hypot(a.x-p.tx.x,a.y-p.tx.y) <= p.splash) damageAnt(a,p.dmg,a.x,a.y);
+        }
+      } else {
+        damageAnt(p.tx,p.dmg,p.tx.x,p.tx.y);
+      }
+      projectiles.splice(projectiles.indexOf(p),1);
+      continue;
+    }
+    const step_ = p.speed*dt;
+    p.x += dx/d*step_; p.y += dy/d*step_;
+  }
+
+  // particles
+  for(const pt of particles.slice()){
+    pt.t += dt;
+    if(pt.vx!==undefined){ pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.vy += 140*dt; }
+    if(pt.t>=pt.life) particles.splice(particles.indexOf(pt),1);
+  }
+}
+
+function endGame(){
+  state = 'over';
+  const best = loadBest();
+  const isBest = wave > best;
+  if(isBest) saveBest(wave);
+  ovTitle.textContent = 'EKMEK DÜŞTÜ';
+  ovText.innerHTML = 'Karıncalar surları aştı. Askerlerin cesurca savaştı ama buğday tükendi.';
+  ovStat.style.display='block';
+  ovStat.innerHTML = 'Ulaşılan dalga: <span>'+wave+'</span>'+(isBest?' — yeni rekor!':'');
+  ovBest.textContent = 'Rekor dalga: '+Math.max(best,wave);
+  ovBtn.textContent = 'YENİDEN DENE';
+  overlay.classList.remove('hidden');
+}
+
+function startGame(){
+  resetGame();
+  overlay.classList.add('hidden');
+  state = 'playing';
+  updateHud();
+}
+
+ovBtn.addEventListener('click', startGame);
+ovBest.textContent = 'Rekor dalga: '+loadBest();
+
+// ---------- input ----------
+function pointerToLocal(e){
+  const r = canvas.getBoundingClientRect();
+  const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+  const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+  return { x: cx-r.left, y: cy-r.top };
+}
+canvas.addEventListener('pointerdown', (e)=>{
+  if(state!=='playing') return;
+  const p = pointerToLocal(e);
+  tryPlaceSoldier(p.x,p.y);
+});
+
+// ---------- render ----------
+function drawBread(){
+  ctx.save();
+  ctx.translate(center.x, center.y);
+  const pulse = 1 + Math.sin(performance.now()/500)*0.02;
+  ctx.scale(pulse,pulse);
+  ctx.beginPath();
+  ctx.ellipse(0,6,breadRadius*1.25,breadRadius*0.9,0,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.35)';
+  ctx.fill();
+
+  const grad = ctx.createRadialGradient(-10,-10,4,0,0,breadRadius*1.2);
+  grad.addColorStop(0,'#f3c988');
+  grad.addColorStop(1,'#a8672a');
+  ctx.beginPath();
+  ctx.ellipse(0,0,breadRadius*1.15,breadRadius*0.95,0,0,Math.PI*2);
+  ctx.fillStyle=grad;
+  ctx.fill();
+  ctx.lineWidth=3;
+  ctx.strokeStyle='#7a4a1f';
+  ctx.stroke();
+
+  ctx.strokeStyle='rgba(122,74,31,0.6)';
+  ctx.lineWidth=2.5;
+  for(let i=-1;i<=1;i++){
+    ctx.beginPath();
+    ctx.moveTo(i*breadRadius*0.55, -breadRadius*0.7);
+    ctx.lineTo(i*breadRadius*0.55+8, breadRadius*0.7);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawSoldier(s){
+  ctx.save();
+  ctx.translate(s.x,s.y);
+  if(state==='playing'){
+    ctx.beginPath();
+    ctx.arc(0,0,s.range,0,Math.PI*2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth=1;
+    ctx.stroke();
+  }
+  ctx.beginPath();
+  ctx.arc(0,0,18,0,Math.PI*2);
+  ctx.fillStyle='rgba(0,0,0,0.3)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(0,0,16,0,Math.PI*2);
+  ctx.fillStyle = s.ring;
+  ctx.globalAlpha=0.25;
+  ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.font='20px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(UNIT_DEFS[s.type].glyph, 0, 1);
+  ctx.restore();
+}
+
+function drawAnt(a){
+  ctx.save();
+  ctx.translate(a.x,a.y);
+  const gx = a.carrying ? a.spawnX : center.x, gy = a.carrying ? a.spawnY : center.y;
+  const ang = Math.atan2(gy-a.y, gx-a.x);
+  ctx.rotate(ang);
+  ctx.fillStyle = '#191512';
+  ctx.beginPath(); ctx.ellipse(0,0,a.r*1.1,a.r*0.65,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(a.r*0.9,0,a.r*0.55,a.r*0.5,0,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-a.r*0.9,0,a.r*0.6,a.r*0.55,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#191512'; ctx.lineWidth=1.5;
+  for(const s of [-1,1]){
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-a.r*0.4, s*a.r*0.9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(a.r*0.1, s*a.r*1.0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(a.r*0.6, s*a.r*0.8); ctx.stroke();
+  }
+  ctx.restore();
+
+  if(a.carrying){
+    ctx.save();
+    ctx.font = (a.r*1.3)+'px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('🍞', a.x, a.y - a.r*1.6);
+    ctx.restore();
+  }
+
+  // hp bar
+  if(a.hp < a.maxHp){
+    const w = a.r*2;
+    ctx.save();
+    ctx.translate(a.x - w/2, a.y - a.r - 8);
+    ctx.fillStyle='rgba(0,0,0,0.5)';
+    ctx.fillRect(0,0,w,4);
+    ctx.fillStyle='#e0503a';
+    ctx.fillRect(0,0,w*Math.max(0,a.hp/a.maxHp),4);
+    ctx.restore();
+  }
+}
+
+function drawProjectile(p){
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(p.x,p.y, p.type==='cannon'?5:3, 0, Math.PI*2);
+  ctx.fillStyle = p.type==='cannon' ? '#e3a15a' : (p.type==='spear' ? '#d7cf8a' : '#fdf3c8');
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawParticle(pt){
+  ctx.save();
+  const a = 1 - pt.t/pt.life;
+  ctx.globalAlpha = Math.max(0,a);
+  if(pt.type==='hit'){
+    ctx.beginPath(); ctx.arc(pt.x,pt.y,4,0,Math.PI*2);
+    ctx.fillStyle='#fff'; ctx.fill();
+  } else if(pt.type==='burst' || pt.type==='crumb'){
+    ctx.fillStyle = pt.type==='crumb' ? '#e8b06a' : '#3a2a1a';
+    ctx.beginPath(); ctx.arc(pt.x,pt.y,3,0,Math.PI*2); ctx.fill();
+  } else if(pt.type==='heal'){
+    ctx.strokeStyle='#7fc6c9';
+    ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.arc(pt.x,pt.y, 20+pt.t*60, 0, Math.PI*2);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render(){
+  ctx.clearRect(0,0,W,H);
+  // ground
+  const g = ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#2c2015');
+  g.addColorStop(1,'#20160e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0,0,W,H);
+
+  ctx.save();
+  ctx.globalAlpha=0.05;
+  ctx.strokeStyle='#fff';
+  for(let x=0;x<W;x+=40){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=40){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  ctx.restore();
+
+  drawBread();
+  for(const s of soldiers) drawSoldier(s);
+  for(const a of ants) drawAnt(a);
+  for(const p of projectiles) drawProjectile(p);
+  for(const pt of particles) drawParticle(pt);
+}
+
+function frame(t){
+  if(!lastT) lastT = t;
+  let dt = (t-lastT)/1000;
+  lastT = t;
+  dt = Math.min(dt, 0.05);
+  center.x = W/2; center.y = H/2;
+  if(state==='playing') step(dt);
+  render();
+  requestAnimationFrame(frame);
+}
+
+// ---------- boot ----------
+resize();
+center.x = W/2; center.y = H/2;
+resetGame();
+requestAnimationFrame(frame);
+
+})();
+</script>
